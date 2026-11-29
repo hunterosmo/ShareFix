@@ -137,3 +137,23 @@ Describe 'Get-TextoErrorInesperado' {
         Get-TextoErrorInesperado -Mensaje 'x' -LogEscrito $true -EnVentana | Should -BeLike "*revisá el resultado en 'Ver log'*"
     }
 }
+
+# =============================================================================
+# ShouldProcess al relanzar con permisos. Start-Process está simulado (Mock):
+# nunca se abre un proceso ni el aviso de Windows.
+# =============================================================================
+Describe 'ShouldProcess en Start-ShareFixElevado' {
+    BeforeAll {
+        Mock Start-Process -ModuleName Arranque { [pscustomobject]@{ Id = 1 } }
+    }
+    It '-WhatIf no abre ningún proceso' {
+        $r = Start-ShareFixElevado -Argumentos '-NoProfile' -WhatIf
+        $r.Lanzado | Should -BeFalse
+        $r.Mensaje | Should -BeLike '*-WhatIf*No se cambió nada*'
+        Should -Invoke Start-Process -ModuleName Arranque -Times 0 -Exactly
+    }
+    It 'sin -WhatIf lo lanza como siempre (simulado)' {
+        (Start-ShareFixElevado -Argumentos '-NoProfile').Lanzado | Should -BeTrue
+        Should -Invoke Start-Process -ModuleName Arranque -Times 1 -Exactly
+    }
+}

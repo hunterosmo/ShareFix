@@ -209,6 +209,7 @@ function New-ArgumentoRelanzar {
     .EXAMPLE
     New-ArgumentoRelanzar -RutaScript $PSCommandPath -SidOriginal (Get-SidActual) -AccionPendiente DesactivarMpo
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo arma el texto de los argumentos para relanzar; no lanza nada ni cambia el sistema.')]
     param(
         [Parameter(Mandatory)] [string] $RutaScript,
         [Parameter(Mandatory)] [string] $SidOriginal,
@@ -283,8 +284,14 @@ function Start-ShareFixElevado {
     .EXAMPLE
     Start-ShareFixElevado -Argumentos $args
     #>
+    [CmdletBinding(SupportsShouldProcess)]
     param([Parameter(Mandatory)] [string] $Argumentos)
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    # ShouldProcess: con -WhatIf no se cambia nada. La app nunca usa -WhatIf: la
+    # confirmación del usuario sigue siendo la vista previa (Show-VistaPrevia).
+    if (-not $PSCmdlet.ShouldProcess($ps, 'Abrir ShareFix con permisos de administrador')) {
+        return [pscustomobject]@{ Lanzado = $false; Mensaje = 'No se abrió ShareFix con permisos (-WhatIf). No se cambió nada.' }
+    }
     try {
         [void](Start-Process -FilePath $ps -ArgumentList $Argumentos -Verb RunAs -PassThru -ErrorAction Stop)
         return [pscustomobject]@{ Lanzado = $true; Mensaje = $null }

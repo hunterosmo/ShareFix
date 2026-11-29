@@ -66,8 +66,13 @@ function Set-EntradaRegistro {
     .EXAMPLE
     Set-EntradaRegistro -Entrada (New-EntradaCambio -Clave $c -Nombre 'OverlayTestMode' -Tipo DWord -Valor 5)
     #>
+    [CmdletBinding(SupportsShouldProcess)]
     param($Entrada)
     $nombre = [string]$Entrada.nombre
+    # ShouldProcess: con -WhatIf no se cambia nada. La app nunca usa -WhatIf: la
+    # confirmación del usuario sigue siendo la vista previa (Show-VistaPrevia).
+    $accion = if ($Entrada.existia) { 'Escribir valor' } else { 'Borrar valor' }
+    if (-not $PSCmdlet.ShouldProcess("$($Entrada.clave)\$nombre", $accion)) { return 'Sin cambios (-WhatIf)' }
 
     if ($Entrada.existia) {
         $k = Open-ClaveRegistro -Ruta $Entrada.clave -Crear
@@ -102,6 +107,7 @@ function Remove-ClaveSiVacia {
     .EXAMPLE
     Remove-ClaveSiVacia -Ruta 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
     #>
+    [CmdletBinding(SupportsShouldProcess)]
     param([string] $Ruta)
     $k = Open-ClaveRegistro -Ruta $Ruta
     if ($null -eq $k) { return $false }
@@ -113,6 +119,9 @@ function Remove-ClaveSiVacia {
     $padre = $limpia.Substring(0, $i)
     $hoja  = $limpia.Substring($i + 1)
     if ($padre -notmatch '^(HKCU|HKLM):\\.+') { return $false }
+    # ShouldProcess: con -WhatIf no se cambia nada. La app nunca usa -WhatIf: la
+    # confirmación del usuario sigue siendo la vista previa (Show-VistaPrevia).
+    if (-not $PSCmdlet.ShouldProcess($Ruta, 'Borrar clave vacía')) { return $false }
 
     $p = Open-ClaveRegistro -Ruta $padre -Escritura
     if ($null -eq $p) { return $false }
@@ -122,6 +131,7 @@ function Remove-ClaveSiVacia {
 
 function New-ResultadoCambio {
     # Interna: resultado de Invoke-CambioRegistro (y de Restaurar, que lo reutiliza).
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea el objeto con el resultado de un cambio; no cambia el sistema.')]
     param([bool] $Exito, [string] $Mensaje, $RespaldoPrevio = $null, $Detalles = @(), $PuntoRestauracion = $null)
     [pscustomobject]@{
         Exito             = $Exito
@@ -162,6 +172,7 @@ function New-EntradaCambio {
     New-EntradaCambio -Clave $clave -Nombre 'C:\viejo\Discord.exe' -Borrar
     #>
     [CmdletBinding(DefaultParameterSetName = 'Escribir')]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea el objeto que describe un cambio; no lo aplica.')]
     param(
         [Parameter(Mandatory)] [string] $Clave,
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Nombre,

@@ -185,3 +185,51 @@ Describe 'Get-PlanCambio y Format-ValorRegistro' {
         Format-ValorRegistro (New-EntradaCambio -Clave $Clave -Nombre 'x' -Tipo DWord -Valor 5) | Should -Be '[DWord] 5 (0x00000005)'
     }
 }
+
+# =============================================================================
+# ShouldProcess: con -WhatIf no se escribe ni se borra nada (solo clave de prueba).
+# =============================================================================
+Describe 'ShouldProcess en Registro (-WhatIf no escribe nada)' {
+    BeforeAll {
+        function Get-NombresValor {
+            param([string] $EnClave)
+            $k = Open-ClaveRegistro -Ruta $EnClave
+            if ($null -eq $k) { return @() }
+            try { return @($k.GetValueNames()) } finally { $k.Dispose() }
+        }
+    }
+    It 'Set-EntradaRegistro -WhatIf no crea un valor nuevo' {
+        $e = New-EntradaCambio -Clave $Clave -Nombre 'WhatIfNuevo' -Tipo DWord -Valor 5
+        $r = InModuleScope Registro -Parameters @{ E = $e } { Set-EntradaRegistro -Entrada $E -WhatIf }
+        $r | Should -Be 'Sin cambios (-WhatIf)'
+        Get-NombresValor $Clave | Should -Not -Contain 'WhatIfNuevo'
+    }
+    It 'Set-EntradaRegistro -WhatIf no cambia un valor existente' {
+        Set-ValorPrueba -Nombre 'WhatIfExistente' -Valor 1 -Tipo DWord
+        $e = New-EntradaCambio -Clave $Clave -Nombre 'WhatIfExistente' -Tipo DWord -Valor 5
+        $null = InModuleScope Registro -Parameters @{ E = $e } { Set-EntradaRegistro -Entrada $E -WhatIf }
+        (Get-ItemProperty -LiteralPath $Clave -Name 'WhatIfExistente').WhatIfExistente | Should -Be 1
+    }
+    It 'Set-EntradaRegistro -WhatIf no borra un valor' {
+        Set-ValorPrueba -Nombre 'WhatIfBorrar' -Valor 1 -Tipo DWord
+        $e = New-EntradaCambio -Clave $Clave -Nombre 'WhatIfBorrar' -Borrar
+        $null = InModuleScope Registro -Parameters @{ E = $e } { Set-EntradaRegistro -Entrada $E -WhatIf }
+        Get-NombresValor $Clave | Should -Contain 'WhatIfBorrar'
+    }
+    It 'sin -WhatIf sigue escribiendo como siempre' {
+        $e = New-EntradaCambio -Clave $Clave -Nombre 'SinWhatIf' -Tipo DWord -Valor 7
+        $r = InModuleScope Registro -Parameters @{ E = $e } { Set-EntradaRegistro -Entrada $E }
+        $r | Should -Be 'Escribir valor'
+        (Get-ItemProperty -LiteralPath $Clave -Name 'SinWhatIf').SinWhatIf | Should -Be 7
+    }
+    It 'Remove-ClaveSiVacia -WhatIf no borra la clave vacía' {
+        $vacia = "$Clave\VaciaWhatIf"
+        New-Item -Path $vacia -Force | Out-Null
+        $r = InModuleScope Registro -Parameters @{ R = $vacia } { Remove-ClaveSiVacia -Ruta $R -WhatIf }
+        $r | Should -BeFalse
+        Test-Path -LiteralPath $vacia | Should -BeTrue
+        # Sin -WhatIf la borra, como antes.
+        InModuleScope Registro -Parameters @{ R = $vacia } { Remove-ClaveSiVacia -Ruta $R } | Should -BeTrue
+        Test-Path -LiteralPath $vacia | Should -BeFalse
+    }
+}

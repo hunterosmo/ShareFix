@@ -16,6 +16,11 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   Discord, plan B con la ruta para apagar la aceleración de cada navegador, avisos (HDR,
   Insider, más de una GPU) y nota sobre servicios con protección de contenido.
 - `Version.psm1`: la versión está escrita en un solo lugar.
+- PSScriptAnalyzer: `PSScriptAnalyzerSettings.psd1` y supresiones justificadas solo en funciones
+  que arman controles o datos. Las funciones que cambian el sistema (escribir o borrar en el
+  registro, punto de restauración, relanzar con permisos, aplicar la acción con permisos,
+  diagnosticar y anotar en el log) aceptan `-WhatIf`; la app no lo usa y la vista previa sigue
+  siendo la confirmación.
 - Documentación: plan B (apagar la aceleración del navegador) en README y `docs/riesgos.md`,
   "Qué hacer" en `docs/como-funciona.md`, aviso de servicios con protección de contenido y
   "si ves un texto distinto, avisanos" para los nombres de las opciones de los navegadores.

@@ -40,6 +40,7 @@ function Start-LogShareFix {
     .EXAMPLE
     Start-LogShareFix
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo prepara en memoria el nombre del log y el encabezado; el archivo lo crea Write-LogShareFix.')]
     param(
         [string] $CarpetaRespaldos = (Get-CarpetaRespaldo),
         [string] $VersionApp = (Get-VersionShareFix)

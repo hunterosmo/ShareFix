@@ -213,3 +213,31 @@ Describe 'Orden de la ventana principal' {
         $codigo | Should -Not -Match "New-Seccion 'Paso \d"
     }
 }
+
+# =============================================================================
+# ShouldProcess en la ventana: con -WhatIf no se diagnostica, no se escribe el
+# log y no se aplica ninguna acción. Todo lo que cambiaría algo está simulado.
+# =============================================================================
+Describe 'ShouldProcess en Interfaz (-WhatIf no escribe nada)' {
+    It 'Update-Diagnostico -WhatIf no diagnostica ni escribe el log' {
+        Mock Get-Diagnostico -ModuleName Interfaz { throw 'no debería llamarse' }
+        Mock Write-LogDiagnostico -ModuleName Interfaz { }
+        InModuleScope Interfaz { Update-Diagnostico -WhatIf }
+        Should -Invoke Get-Diagnostico -ModuleName Interfaz -Times 0 -Exactly
+        Should -Invoke Write-LogDiagnostico -ModuleName Interfaz -Times 0 -Exactly
+    }
+    It 'Start-AccionElevada -WhatIf no muestra la vista previa, no aplica y no escribe el log' {
+        Mock Write-LogShareFix -ModuleName Interfaz { }
+        Mock Show-VistaPrevia -ModuleName Interfaz { $true }
+        Mock Show-Mensaje -ModuleName Interfaz { }
+        Mock Invoke-OpcionMpo -ModuleName Interfaz { throw 'no debería llamarse' }
+        Mock Restore-Respaldo -ModuleName Interfaz { throw 'no debería llamarse' }
+        Mock Restore-EstadoOriginal -ModuleName Interfaz { throw 'no debería llamarse' }
+        foreach ($accion in 'DesactivarMpo', 'EstadoOriginal') {
+            Start-AccionElevada -Accion $accion -WhatIf
+        }
+        foreach ($c in 'Write-LogShareFix', 'Show-VistaPrevia', 'Invoke-OpcionMpo', 'Restore-Respaldo', 'Restore-EstadoOriginal') {
+            Should -Invoke $c -ModuleName Interfaz -Times 0 -Exactly
+        }
+    }
+}

@@ -497,7 +497,13 @@ function Request-Elevacion {
 }
 
 function Update-Diagnostico {
-    # Interna: corre el diagnóstico y actualiza todos los pasos.
+    # Interna: corre el diagnóstico (solo lectura), lo anota en el log de la
+    # sesión y actualiza todas las secciones de la ventana.
+    [CmdletBinding(SupportsShouldProcess)]
+    param()
+    # ShouldProcess: con -WhatIf no se cambia nada. La app nunca usa -WhatIf: la
+    # confirmación del usuario sigue siendo la vista previa (Show-VistaPrevia).
+    if (-not $PSCmdlet.ShouldProcess('log de la sesión', 'Diagnosticar y anotar el resultado')) { return }
     $d = Get-Diagnostico
     $script:Estado.Diagnostico = $d
     [void](Write-LogDiagnostico -Diagnostico $d)
@@ -1021,7 +1027,11 @@ function Start-AccionElevada {
     .EXAMPLE
     Start-AccionElevada -Accion DesactivarMpo -CrearPuntoRestauracion
     #>
+    [CmdletBinding(SupportsShouldProcess)]
     param([Parameter(Mandatory)] [string] $Accion, [string] $RutaRespaldo, [switch] $CrearPuntoRestauracion)
+    # ShouldProcess: con -WhatIf no se cambia nada. La app nunca usa -WhatIf: la
+    # confirmación del usuario sigue siendo la vista previa (Show-VistaPrevia).
+    if (-not $PSCmdlet.ShouldProcess($Accion, 'Ejecutar la acción con permisos de administrador')) { return }
     $cierre = 'ShareFix se va a cerrar.'
     $script:Estado = @{ Diagnostico = $null }
     [void](Write-LogShareFix -Nivel INFO -Mensaje "ShareFix se abrió con permisos de administrador para una sola acción: $Accion")

@@ -88,6 +88,7 @@ function New-CambioMpo {
     .EXAMPLE
     Get-PlanCambio -Entradas (New-CambioMpo)
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo arma la entrada de cambio para la vista previa; la escritura la hace Invoke-CambioRegistro.')]
     param([string] $RutaDwm = $script:ClaveDwm)
     New-EntradaCambio -Clave $RutaDwm -Nombre $script:NombreValorMpo -Tipo 'DWord' -Valor $script:ValorMpoDesactivado
 }

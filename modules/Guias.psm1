@@ -20,6 +20,7 @@ $script:LinkGuiaNvidia = 'https://nvidia.custhelp.com/app/answers/detail/a_id/51
 
 function New-Guia {
     # Interna: arma una guía siempre con la misma forma.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un objeto con el texto de una guía; no cambia el sistema.')]
     param([string] $Titulo, [string[]] $Pasos = @(), [string] $Nota = $null, [string] $Link = $null)
     [pscustomobject]@{
         Titulo = $Titulo
@@ -192,6 +193,7 @@ function Get-RutaAceleracionNavegador {
 function New-LineaQueHacer {
     # Interna: una línea de "Qué hacer". Accion = botón que la ventana puede
     # mostrar al lado ('GuiaAceleracionDiscord', 'GuiaHdr', 'AvanzadoGpu') o $null.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un objeto con una línea de texto de "Qué hacer"; no cambia el sistema.')]
     param([string] $Icono, [string] $Texto, [string] $Accion = $null)
     [pscustomobject]@{ Icono = $Icono; Texto = $Texto; Accion = if ($Accion) { $Accion } else { $null } }
 }

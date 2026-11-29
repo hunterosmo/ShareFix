@@ -198,6 +198,7 @@ function ConvertTo-HashRespaldo {
 
 function New-ObjetoEntrada {
     # Interna: arma una entrada con los 6 campos del respaldo, siempre en el mismo orden.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea en memoria el objeto de una entrada de respaldo; no cambia el sistema.')]
     param($Clave, $Nombre, [bool] $ClaveExistia, [bool] $Existia, $Tipo, $Valor)
     [pscustomobject]@{
         clave        = $Clave
@@ -357,7 +358,11 @@ function New-PuntoRestauracionSeguro {
     .EXAMPLE
     New-PuntoRestauracionSeguro -Descripcion 'ShareFix: antes de desactivar MPO'
     #>
+    [CmdletBinding(SupportsShouldProcess)]
     param([string] $Descripcion)
+    # ShouldProcess: con -WhatIf no se cambia nada. La app nunca usa -WhatIf: la
+    # confirmación del usuario sigue siendo la vista previa (Show-VistaPrevia).
+    if (-not $PSCmdlet.ShouldProcess('Windows', "Crear punto de restauración '$Descripcion'")) { return 'omitido (-WhatIf)' }
     try {
         $avisos = $null
         Checkpoint-Computer -Description $Descripcion -RestorePointType MODIFY_SETTINGS `
@@ -490,6 +495,7 @@ function New-Respaldo {
 
 function New-ResultadoLectura {
     # Interna: resultado de Read-Respaldo.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea el objeto con el resultado de leer un respaldo; no cambia el sistema.')]
     param([string] $Ruta, [string] $ErrorTexto, $Datos = $null)
     [pscustomobject]@{
         Valido = ($null -eq $ErrorTexto -or $ErrorTexto -eq '')

@@ -25,6 +25,7 @@ Import-Module (Join-Path $PSScriptRoot 'Registro.psm1')
 
 function New-ResultadoRestauracion {
     # Interna: resultado de una restauración que no llegó a ejecutarse.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea el objeto con el resultado de una restauración; no cambia el sistema.')]
     param([bool] $Exito, [string] $Mensaje, $Advertencias = @())
     [pscustomobject]@{
         Exito             = $Exito

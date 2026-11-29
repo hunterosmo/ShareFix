@@ -210,3 +210,23 @@ Describe 'Get-ListaRespaldo' {
         $lista.Archivo | Should -Be @('respaldo-20260101-120000-2.json', 'respaldo-20260101-120000.json', 'respaldo-20250101-000000.json')
     }
 }
+
+# =============================================================================
+# ShouldProcess del punto de restauración. Checkpoint-Computer está SIEMPRE
+# simulado (Mock): estas pruebas nunca crean un punto de restauración real.
+# =============================================================================
+Describe 'ShouldProcess en New-PuntoRestauracionSeguro' {
+    BeforeAll {
+        Mock Checkpoint-Computer -ModuleName Respaldo { }
+    }
+    It '-WhatIf no llama a Checkpoint-Computer' {
+        $r = InModuleScope Respaldo { New-PuntoRestauracionSeguro -Descripcion 'ShareFix: prueba' -WhatIf }
+        $r | Should -Be 'omitido (-WhatIf)'
+        Should -Invoke Checkpoint-Computer -ModuleName Respaldo -Times 0 -Exactly
+    }
+    It 'sin -WhatIf lo llama una vez (simulado)' {
+        $r = InModuleScope Respaldo { New-PuntoRestauracionSeguro -Descripcion 'ShareFix: prueba' }
+        $r | Should -Be 'creado'
+        Should -Invoke Checkpoint-Computer -ModuleName Respaldo -Times 1 -Exactly
+    }
+}

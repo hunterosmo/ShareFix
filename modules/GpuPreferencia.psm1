@@ -127,6 +127,7 @@ function New-CambioPreferenciaGpu {
     .EXAMPLE
     Get-PlanCambio -Entradas (New-CambioPreferenciaGpu -Ejecutable $exes -Preferencia 2)
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo arma la lista de cambios para la vista previa; la escritura la hace Invoke-CambioRegistro.')]
     param(
         [Parameter(Mandatory)] [string[]] $Ejecutable,
         [Parameter(Mandatory)] [ValidateSet(1, 2)] [int] $Preferencia,
