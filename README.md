@@ -134,3 +134,7 @@ ShareFix creó).
 - [Funciones](docs/funciones.md): qué hace cada parte y qué claves toca.
 - [Riesgos](docs/riesgos.md): qué afecta cada arreglo y cómo deshacerlo.
 - [Seguridad](SECURITY.md) · [Cambios](CHANGELOG.md) · [Licencia MIT](LICENSE)
+
+## Créditos
+
+Desarrollado por Hunterosmo con asistencia de Claude Code. Todas las decisiones de diseño y seguridad, y las pruebas en un equipo real, fueron revisadas por el autor.
