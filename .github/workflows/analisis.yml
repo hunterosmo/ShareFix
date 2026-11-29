@@ -29,9 +29,20 @@ jobs:
       - name: PSScriptAnalyzer
         shell: powershell
         run: |
+          # Configuración: PSScriptAnalyzerSettings.psd1 (reglas excluidas y por qué).
+          $config = Import-PowerShellDataFile -Path .\PSScriptAnalyzerSettings.psd1
+          # Fuera de tests/ vuelve a aplicarse PSUseDeclaredVarsMoreThanAssignments:
+          # sus falsas alarmas son solo de Pester, en el código de la app sigue activa.
+          $configCodigo = $config.Clone()
+          $configCodigo.ExcludeRules = @($config.ExcludeRules | Where-Object { $_ -ne 'PSUseDeclaredVarsMoreThanAssignments' })
           $archivos = Get-ChildItem -Path . -Recurse -Include *.ps1, *.psm1 | Where-Object { $_.Length -gt 0 }
-          $resultados = @($archivos | ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Severity Error, Warning })
+          $resultados = @($archivos | ForEach-Object {
+              $conf = if ($_.FullName -like '*\tests\*') { $config } else { $configCodigo }
+              Invoke-ScriptAnalyzer -Path $_.FullName -Settings $conf
+          })
           $resultados | Format-Table ScriptName, Line, Severity, RuleName, Message -AutoSize -Wrap
+          "Total: $($resultados.Count) (por regla:)"
+          $resultados | Group-Object RuleName | Sort-Object Count -Descending | Format-Table Count, Name -AutoSize
           $errores = @($resultados | Where-Object Severity -eq 'Error')
           if ($errores.Count -gt 0) { Write-Error "PSScriptAnalyzer encontró $($errores.Count) error(es)."; exit 1 }
 

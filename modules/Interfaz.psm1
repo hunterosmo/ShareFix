@@ -57,6 +57,7 @@ function Get-PropiedadSegura {
 
 function New-LineaResumen {
     # Interna: una línea del resumen. Icono: '✓' bien, '•' informativo, '⚠' atención.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un objeto con una línea de texto para la ventana; no cambia el sistema.')]
     param([string] $Icono, [string] $Texto)
     [pscustomobject]@{ Icono = $Icono; Texto = (ConvertTo-RutaAnonima $Texto) }
 }
@@ -183,6 +184,7 @@ function ConvertTo-TextoDiagnostico {
 
 function New-Etiqueta {
     # Interna: etiqueta que se ajusta al ancho de la sección.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un control de Windows Forms en memoria; no cambia el sistema.')]
     param([string] $Texto, [switch] $Negrita, [switch] $Titulo, $Color = $null)
     $l = New-Object System.Windows.Forms.Label
     $l.AutoSize = $true
@@ -197,6 +199,7 @@ function New-Etiqueta {
 
 function New-Boton {
     # Interna: botón con texto y acción.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un control de Windows Forms en memoria; no cambia el sistema.')]
     param([string] $Texto, [scriptblock] $AlHacerClic)
     $b = New-Object System.Windows.Forms.Button
     $b.Text = $Texto
@@ -208,6 +211,8 @@ function New-Boton {
 
 function New-Fila {
     # Interna: fila horizontal de controles.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un control de Windows Forms en memoria; no cambia el sistema.')]
+    param()
     $f = New-Object System.Windows.Forms.FlowLayoutPanel
     $f.FlowDirection = 'LeftToRight'
     $f.WrapContents = $true
@@ -220,6 +225,7 @@ function New-Fila {
 
 function New-Seccion {
     # Interna: recuadro con título y un panel vertical adentro.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un control de Windows Forms en memoria; no cambia el sistema.')]
     param([string] $Titulo)
     $g = New-Object System.Windows.Forms.GroupBox
     $g.Text = $Titulo
@@ -386,6 +392,7 @@ function Show-ElegirRespaldo {
 
 function Set-Resultado {
     # Interna: muestra el último resultado abajo en la ventana.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo cambia el texto de una etiqueta de la ventana; no cambia el sistema.')]
     param([string] $Texto)
     if ($script:Ui.LblResultado) { $script:Ui.LblResultado.Text = 'Último resultado: ' + (ConvertTo-RutaAnonima $Texto) }
 }
@@ -563,6 +570,7 @@ function New-BotonQueHacer {
     .EXAMPLE
     New-BotonQueHacer -Accion 'GuiaHdr'
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo crea un botón; sus acciones abren guías o desplazan la ventana, nunca cambian el sistema.')]
     param([string] $Accion)
     switch ($Accion) {
         'GuiaAceleracionDiscord' { return (New-Boton 'Ver guía: aceleración de Discord' { Invoke-Seguro { Show-Guia (Get-GuiaAceleracionDiscord) } }) }
@@ -587,6 +595,7 @@ function Update-QueHacer {
     .EXAMPLE
     Update-QueHacer -Diagnostico (Get-Diagnostico)
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo redibuja la lista "Qué hacer" en la ventana; no cambia el sistema.')]
     param([Parameter(Mandatory)] $Diagnostico)
     $ui = $script:Ui
     $panel = $ui.PanelQueHacer
@@ -615,6 +624,8 @@ function Update-QueHacer {
 
 function Update-BotonGpu {
     # Interna: "Aplicar misma GPU" solo con GPU elegida, al menos un navegador y Discord.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo habilita o deshabilita controles de la ventana; no cambia el sistema.')]
+    param()
     $ui = $script:Ui
     $hayNav = @($ui.PanelNavegadores.Controls | Where-Object { $_.Checked }).Count -gt 0
     $hayGpu = $ui.RbAhorro.Checked -or $ui.RbAlto.Checked
@@ -623,6 +634,8 @@ function Update-BotonGpu {
 
 function Update-BotonMpo {
     # Interna: "Aplicar opción de MPO" solo con una opción elegida.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo habilita o deshabilita controles de la ventana; no cambia el sistema.')]
+    param()
     $ui = $script:Ui
     $ui.ChkPunto.Visible = $ui.RbDesactivar.Checked
     $ui.BtnAplicarMpo.Enabled = ($ui.RbNoTocar.Checked -or $ui.RbGuia.Checked -or $ui.RbDesactivar.Checked)
@@ -732,6 +745,8 @@ function Test-HayRespaldo {
 
 function Update-BotonesDeshacer {
     # Interna: habilita los botones de Deshacer solo si hay respaldos ("Copiar ruta" siempre).
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo habilita o deshabilita controles de la ventana; no cambia el sistema.')]
+    param()
     $ui = $script:Ui
     $hay = [bool](Test-HayRespaldo -CarpetaRespaldos $script:Estado.CarpetaRespaldos)
     foreach ($b in @($ui.BtnRestaurarUltimo, $ui.BtnElegirRespaldo, $ui.BtnEstadoOriginal)) { $b.Enabled = $hay }
@@ -749,6 +764,8 @@ function Update-AltoVentana {
     .EXAMPLE
     Update-AltoVentana
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo cambia el alto de la ventana; no cambia el sistema.')]
+    param()
     $ui = $script:Ui
     if (-not $ui.Form -or -not $ui.Raiz) { return }
     $ui.Raiz.PerformLayout()

@@ -118,6 +118,7 @@ function New-FormularioVistaPrevia {
     .EXAMPLE
     $f = New-FormularioVistaPrevia -Vista $vista; $f.Dispose()
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Solo arma la ventana de vista previa en memoria, sin mostrarla ni aplicar nada; no cambia el sistema.')]
     param([Parameter(Mandatory)] $Vista)
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 
