@@ -1,0 +1,28 @@
+# --- Respaldos y logs de ShareFix (nunca subirlos) ---
+# Normalmente viven en %LOCALAPPDATA%\ShareFix\backups, fuera del repo.
+# Estas reglas son una protección extra por si alguien los copia acá.
+respaldo-*.reg
+# Solo los JSON de respaldo, no cualquier .json (el repo podría tener config propia).
+respaldo-*.json
+*.log
+# El log de actividad es un .txt (ver CLAUDE.md): se ignora solo por su nombre.
+log-*.txt
+
+# --- Resultados de Pester ---
+TestResults*.xml
+coverage*.xml
+
+# --- Archivos del sistema ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Carpetas de editor ---
+.vscode/
+.idea/
+
+# --- Copias de conflicto de editores o sincronizadores (ej. "X (# Edit conflict ... #).psm1") ---
+*[Cc]onflict*
+
+# --- Archivo local de trabajo (no se publica: tiene datos del mantenedor) ---
+CLAUDE.md

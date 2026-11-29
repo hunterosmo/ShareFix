@@ -1,0 +1,46 @@
+# Análisis automático de ShareFix en cada push y pull request:
+#   1. PSScriptAnalyzer: falla si encuentra errores; muestra las advertencias.
+#   2. Pruebas Pester 6.2.0 (versión fija) con Windows PowerShell 5.1.
+# Las pruebas solo usan la clave de prueba HKCU:\Software\ShareFix-Pruebas
+# del equipo virtual de GitHub; nunca tocan HKLM.
+name: Análisis
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  analisis:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar PSScriptAnalyzer y Pester 6.2.0
+        shell: powershell
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: PSScriptAnalyzer
+        shell: powershell
+        run: |
+          $archivos = Get-ChildItem -Path . -Recurse -Include *.ps1, *.psm1 | Where-Object { $_.Length -gt 0 }
+          $resultados = @($archivos | ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Severity Error, Warning })
+          $resultados | Format-Table ScriptName, Line, Severity, RuleName, Message -AutoSize -Wrap
+          $errores = @($resultados | Where-Object Severity -eq 'Error')
+          if ($errores.Count -gt 0) { Write-Error "PSScriptAnalyzer encontró $($errores.Count) error(es)."; exit 1 }
+
+      - name: Pruebas Pester
+        shell: powershell
+        run: |
+          Import-Module Pester -RequiredVersion 6.2.0
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
