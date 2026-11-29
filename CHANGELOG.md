@@ -5,7 +5,9 @@ Todos los cambios importantes de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
-## [0.2.0] - en desarrollo
+## [0.2.0] - 2026-11-28
+
+Primera versión publicada. Incluye todo lo de 0.1.0.
 
 ### Agregado
 - Diagnóstico: aceleración por hardware de cada navegador instalado (Chromium: solo
@@ -32,7 +34,7 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - El título de la ventana, el log y los respaldos decían "ShareFix 0.1.0": ahora toman la versión de `Version.psm1`.
 - Lema: "Primero intenta arreglarlo sin desactivar la aceleración del navegador; apagarla queda como plan B."
 
-## [0.1.0] - en desarrollo
+## [0.1.0] - no publicada (incluida en 0.2.0)
 
 ### Agregado
 - Estructura inicial del proyecto.

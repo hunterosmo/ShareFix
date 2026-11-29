@@ -1,0 +1,7 @@
+# Finales de línea: ShareFix es para Windows. Los .bat NECESITAN CRLF (cmd puede
+# fallar con LF) y los scripts de PowerShell van igual, para que el zip del release
+# (armado con git archive) salga siempre en el formato de Windows.
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf

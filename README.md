@@ -1,6 +1,6 @@
 # ShareFix
 
-> **En desarrollo (v0.2.0).** Todavía no hay una versión publicada.
+> **Versión actual (v0.2.0).** Descargala desde [Releases](https://github.com/hunterosmo/ShareFix/releases).
 
 Herramienta para Windows 10/11 que arregla la **pantalla negra al compartir el
 navegador en Discord**.
@@ -65,7 +65,10 @@ El diagnóstico y las guías de Discord **no cambian nada**. ShareFix
 
 ## Cómo usarlo
 
-1. Descargá y descomprimí ShareFix.
+1. Descargá `ShareFix-0.2.0.zip` desde [Releases](https://github.com/hunterosmo/ShareFix/releases)
+   y, si querés, comprobá que no fue modificado (ver [Verificar la descarga](#verificar-la-descarga)).
+   **Desbloquealo antes de descomprimirlo** (ver [Desbloquear el zip](#desbloquear-el-zip)) y
+   después descomprimilo.
 2. Hacé doble clic en **`Iniciar.bat`**. ShareFix se abre **sin permisos de administrador**.
 3. Tocá **Diagnosticar**: revisa tu equipo sin cambiar nada.
 4. Seguí la lista **Qué hacer**, en orden. Está armada según lo que encontró el diagnóstico:
@@ -81,6 +84,37 @@ El diagnóstico y las guías de Discord **no cambian nada**. ShareFix
 
 Las guías de Discord (aceleración por hardware y método de captura) tienen su
 propia sección y no cambian nada: los cambios los hacés vos desde Discord.
+
+### Desbloquear el zip
+
+Windows marca los archivos bajados de internet. Si no desbloqueás el zip, Windows
+puede mostrar avisos de seguridad o bloquear los scripts de ShareFix. Hacelo
+**antes de descomprimir**, de una de estas dos formas:
+
+- **Con el mouse:** clic derecho en `ShareFix-0.2.0.zip` → **Propiedades** → en la
+  pestaña General, marcá **Desbloquear** → **Aceptar**.
+- **Con PowerShell:**
+  ```powershell
+  Unblock-File -Path "$env:USERPROFILE\Downloads\ShareFix-0.2.0.zip"
+  ```
+
+Si ya lo descomprimiste sin desbloquearlo, abrí PowerShell en la carpeta de
+ShareFix y ejecutá `Get-ChildItem -Recurse | Unblock-File`.
+
+Desbloquear solo quita la marca de "descargado de internet". No cambia nada de
+ShareFix ni de tu equipo.
+
+### Verificar la descarga
+
+Cada release publica el **SHA-256** del zip. Para comprobar que el archivo que
+bajaste es exactamente el publicado:
+
+```powershell
+Get-FileHash -Algorithm SHA256 "$env:USERPROFILE\Downloads\ShareFix-0.2.0.zip"
+```
+
+El valor que aparece en `Hash` tiene que ser igual al del release. Si no coincide,
+no lo uses. Cada release también tiene un link a su análisis de VirusTotal.
 
 ### Permisos de administrador
 

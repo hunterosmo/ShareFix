@@ -24,5 +24,8 @@ desktop.ini
 # --- Copias de conflicto de editores o sincronizadores (ej. "X (# Edit conflict ... #).psm1") ---
 *[Cc]onflict*
 
+# --- Zip de los releases (se arma con git archive y se sube al release, no al repo) ---
+ShareFix-*.zip
+
 # --- Archivo local de trabajo (no se publica: tiene datos del mantenedor) ---
 CLAUDE.md
